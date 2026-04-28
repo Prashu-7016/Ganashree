@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>A Letter From My Heart</title>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cinzel+Decorative:wght@400;700&display=swap" rel="stylesheet">
+<style>
+
+/* ══════════════════════════════════════
+   RESET & BASE
+══════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: #1c0f06;
+  background-image:
+    radial-gradient(ellipse at 30% 20%, #2e1a0a 0%, transparent 55%),
+    radial-gradient(ellipse at 75% 80%, #130a02 0%, transparent 55%);
+  font-family: 'Caveat', cursive;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 30px 16px 60px;
+  overflow-x: hidden;
+}
+
+/* ══════════════════════════════════════
+   STAGE 1 — ENVELOPE
+══════════════════════════════════════ */
+#envelope-scene {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  animation: sceneFadeIn 0.8s ease both;
+}
+
+@keyframes sceneFadeIn {
+  from { opacity: 0; transform: translateY(30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.env-label {
+  font-family: 'Cinzel Decorative', serif;
+  color: #d4a96a;
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  opacity: 0.85;
+  text-align: center;
+}
+
+/* Envelope wrapper */
+.envelope {
+  position: relative;
+  width: 320px;
+  height: 220px;
+  cursor: pointer;
+  perspective: 800px;
+  filter: drop-shadow(0 12px 40px rgba(0,0,0,0.8));
+  transition: transform 0.25s ease;
+}
+.envelope:hover { transform: scale(1.03); }
+
+/* Envelope body */
+.env-body {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(160deg, #c8a96e 0%, #a07840 50%, #b89050 100%);
+  border-radius: 4px 4px 6px 6px;
+  overflow: hidden;
+}
+
+/* Bottom triangle crease lines */
+.env-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,0.08) 50%, transparent 50%),
+    linear-gradient(225deg, rgba(0,0,0,0.1) 50%, transparent 50%);
+}
+
+/* Left & right triangles */
+.env-left, .env-right {
+  position: absolute;
+  bottom: 0;
+  width: 50%;
+  height: 100%;
+  pointer-events: none;
+}
+.env-left  { left: 0;  background: linear-gradient(135deg, #b08040 50%, transparent 50%); }
+.env-right { right: 0; background: linear-gradient(225deg, #b08040 50%, transparent 50%); }
+
+/* Bottom V-flap */
+.env-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 55%;
+  background: linear-gradient(175deg, #c9aa72 0%, #a07840 100%);
+  clip-path: polygon(0% 100%, 50% 0%, 100% 100%);
+}
+
+/* Top flap (animated open) */
+.env-flap {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 55%;
+  background: linear-gradient(180deg, #d4b87a 0%, #b08848 100%);
+  clip-path: polygon(0% 0%, 50% 100%, 100% 0%);
+  transform-origin: top center;
+  transform: rotateX(0deg);
+  transition: transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 5;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+}
+.envelope.open .env-flap {
+  transform: rotateX(-180deg);
+}
+
+/* Wax seal on flap */
+.env-seal {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(10deg);
+  width: 46px;
+  height: 46px;
+  background: radial-gradient(circle at 38% 35%, #c0392b, #7b0e0e);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  z-index: 6;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.5), inset 0 1px 2px rgba(255,100,60,0.3);
+  transition: opacity 0.3s ease;
+}
+.envelope.open .env-seal { opacity: 0; pointer-events: none; }
+
+/* Letter peeking out of envelope */
+.env-letter-peek {
+  position: absolute;
+  left: 20px; right: 20px;
+  bottom: 10px;
+  height: 0;
+  background: #f5e7c2;
+  border-radius: 2px;
+  z-index: 3;
+  transition: height 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.5s;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.2);
+  overflow: hidden;
+}
+.envelope.open .env-letter-peek { height: 90px; }
+
+/* Open envelope button */
+#open-btn {
+  padding: 14px 36px;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  background: linear-gradient(135deg, #7a3510, #3d1205);
+  color: #f5dba0;
+  border: 1px solid rgba(200,140,60,0.35);
+  border-radius: 3px;
+  cursor: pointer;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,200,100,0.12);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+}
+#open-btn:hover {
+  background: linear-gradient(135deg, #9a4518, #501a08);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.65);
+}
+#open-btn:active { transform: translateY(0); }
+#open-btn.hidden { opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+
+/* ══════════════════════════════════════
+   STAGE 2 — A4 LETTER (hidden initially)
+══════════════════════════════════════ */
+#letter-scene {
+  display: none;
+  width: 100%;
+  max-width: 794px; /* A4 width at 96dpi */
+  flex-direction: column;
+  align-items: center;
+}
+
+/* Page unfold animation — letter folds in from top */
+@keyframes unfoldPage {
+  0%   { transform: perspective(1200px) rotateX(-90deg) translateY(-60px); opacity: 0; transform-origin: top center; }
+  60%  { transform: perspective(1200px) rotateX(6deg)   translateY(4px);   opacity: 1; transform-origin: top center; }
+  100% { transform: perspective(1200px) rotateX(0deg)   translateY(0);     opacity: 1; transform-origin: top center; }
+}
+
+.a4-paper {
+  position: relative;
+  width: 100%;
+  /* A4 ratio 1:1.414 */
+  background: #f8f0d8;
+  background-image:
+    repeating-linear-gradient(
+      to bottom,
+      transparent 0px,
+      transparent 31px,
+      rgba(160,110,40,0.13) 31px,
+      rgba(160,110,40,0.13) 32px
+    ),
+    linear-gradient(170deg, #fdf5e0 0%, #f3e4b8 45%, #f8f0d5 75%, #eeda98 100%);
+  padding: 64px 72px 80px;
+  box-shadow:
+    0 0 0 1px rgba(120,80,20,0.25),
+    0 8px 60px rgba(0,0,0,0.75),
+    4px 0 12px rgba(0,0,0,0.15),
+    inset 0 0 100px rgba(180,120,40,0.1);
+  animation: unfoldPage 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Left margin red line (like real A4 ruled paper) */
+.a4-paper::before {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  left: 72px;
+  width: 1px;
+  background: rgba(200,80,80,0.25);
+  pointer-events: none;
+}
+
+/* Burnt edges */
+.a4-paper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 110% 40px at 50% 0%,   rgba(50,18,0,0.5)  0%, transparent 100%),
+    radial-gradient(ellipse 110% 40px at 50% 100%, rgba(50,18,0,0.5)  0%, transparent 100%),
+    radial-gradient(ellipse 40px 120% at 0%   50%, rgba(50,18,0,0.42) 0%, transparent 100%),
+    radial-gradient(ellipse 40px 120% at 100% 50%, rgba(50,18,0,0.42) 0%, transparent 100%),
+    radial-gradient(circle 80px at 0%   0%,   rgba(25,6,0,0.6) 0%, transparent 100%),
+    radial-gradient(circle 80px at 100% 0%,   rgba(25,6,0,0.6) 0%, transparent 100%),
+    radial-gradient(circle 80px at 0%   100%, rgba(25,6,0,0.6) 0%, transparent 100%),
+    radial-gradient(circle 80px at 100% 100%, rgba(25,6,0,0.6) 0%, transparent 100%);
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 3;
+}
+
+/* Inner burn glow */
+.burn-inner {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  box-shadow:
+    inset 0   0  20px 10px rgba(80,30,5,0.5),
+    inset 0   0  60px 25px rgba(60,20,0,0.22),
+    inset 0   0 110px 50px rgba(40,10,0,0.1);
+}
+
+/* ── Content layer ── */
+.paper-content {
+  position: relative;
+  z-index: 4;
+}
+
+/* ── Quill decoration ── */
+.nib-icon {
+  display: block;
+  text-align: center;
+  font-size: 1.7rem;
+  margin-bottom: 12px;
+  animation: nibWobble 3s ease-in-out infinite;
+}
+@keyframes nibWobble {
+  0%, 100% { transform: rotate(-6deg); }
+  50%       { transform: rotate(6deg);  }
+}
+
+/* ── Title ── */
+h2 {
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(0.9rem, 2.5vw, 1.1rem);
+  font-weight: 700;
+  text-align: center;
+  color: #3b1e08;
+  letter-spacing: 0.05em;
+  margin-bottom: 36px;
+  text-shadow: 1px 1px 0 rgba(255,220,140,0.3);
+}
+
+/* ── Date line (top right, like real letter) ── */
+.date-line {
+  text-align: right;
+  font-size: 1.05rem;
+  color: #5a3010;
+  margin-bottom: 28px;
+  font-style: italic;
+}
+
+/* ── Ink text ── */
+#text {
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1.15rem, 2.8vw, 1.4rem);
+  color: #180c00;
+  white-space: pre-line;
+  text-align: left;
+  line-height: 2.05;
+  letter-spacing: 0.01em;
+  text-shadow:
+    0.6px 0.6px 0 rgba(80,40,5,0.3),
+    -0.3px 0.2px 0 rgba(60,20,0,0.15);
+}
+
+/* ── Ink cursor ── */
+.ink-cursor {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: #180c00;
+  vertical-align: text-bottom;
+  margin-left: 1px;
+  border-radius: 1px;
+  animation: blink 0.85s steps(1) infinite;
+  box-shadow: 0 0 5px rgba(80,40,5,0.4);
+}
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── Divider ── */
+.divider {
+  text-align: center;
+  margin: 28px 0 8px;
+  color: rgba(100,60,20,0.4);
+  font-size: 1.1rem;
+  letter-spacing: 8px;
+  position: relative;
+  z-index: 4;
+}
+
+/* ── Gift button ── */
+#btn {
+  display: none;
+  margin-top: 28px;
+  padding: 14px 30px;
+  font-family: 'Cinzel Decorative', serif;
+  font-size: clamp(0.7rem, 2vw, 0.85rem);
+  background: linear-gradient(135deg, #6b2d0e, #3d1205);
+  color: #f5dba0;
+  border: 1px solid rgba(200,140,60,0.35);
+  border-radius: 3px;
+  cursor: pointer;
+  letter-spacing: 0.07em;
+  box-shadow: 0 3px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,200,100,0.12);
+  transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+  position: relative;
+  z-index: 4;
+}
+#btn:hover {
+  background: linear-gradient(135deg, #8a3a14, #501a08);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0,0,0,0.55);
+}
+#btn:active { transform: translateY(0); }
+
+/* ── Images ── */
+.images {
+  display: none;
+  margin-top: 36px;
+  text-align: center;
+  position: relative;
+  z-index: 4;
+}
+
+.images img {
+  max-width: 85%;
+  width: 100%;
+  margin: 12px auto;
+  display: block;
+  border-radius: 6px;
+  box-shadow:
+    0 4px 24px rgba(0,0,0,0.5),
+    0 0 0 4px rgba(200,160,80,0.28),
+    0 0 0 7px rgba(100,60,20,0.18);
+  filter: sepia(0.1) brightness(0.98) contrast(1.02);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.images img:hover {
+  transform: scale(1.02);
+  box-shadow: 0 8px 36px rgba(0,0,0,0.6), 0 0 0 4px rgba(220,180,90,0.4);
+}
+
+/* ── Caption ── */
+#caption {
+  display: none;
+  font-family: 'Caveat', cursive;
+  font-size: clamp(1.1rem, 2.5vw, 1.3rem);
+  color: #2b1200;
+  margin-top: 20px;
+  line-height: 2.1;
+  white-space: pre-line;
+  text-shadow: 0.5px 0.5px 0 rgba(80,40,5,0.25);
+  position: relative;
+  z-index: 4;
+  padding: 0 12px;
+}
+
+/* ── Wax seal (bottom right of paper) ── */
+.wax-seal {
+  position: absolute;
+  bottom: 28px;
+  right: 36px;
+  width: 58px;
+  height: 58px;
+  background: radial-gradient(circle at 38% 35%, #c0392b, #7b0e0e);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.45rem;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.55), inset 0 1px 3px rgba(255,120,80,0.25);
+  z-index: 5;
+  transform: rotate(12deg);
+}
+
+/* ── Fade-in animations ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.images.visible  { display: block; animation: fadeInUp 0.8s ease both; }
+#caption.visible { display: block; animation: fadeInUp 1s ease 0.35s both; }
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #120803; }
+::-webkit-scrollbar-thumb { background: #6b3a12; border-radius: 3px; }
+
+/* ══ RESPONSIVE ══ */
+@media (max-width: 600px) {
+  .a4-paper { padding: 40px 28px 56px; }
+  .a4-paper::before { left: 28px; }
+  .envelope { width: 260px; height: 180px; }
+}
+
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════
+     STAGE 1: ENVELOPE SCENE
+════════════════════════════════════ -->
+<div id="envelope-scene">
+  <p class="env-label">✦ &nbsp; A letter awaits you &nbsp; ✦</p>
+
+  <div class="envelope" id="envelope">
+    <div class="env-body">
+      <div class="env-left"></div>
+      <div class="env-right"></div>
+      <div class="env-bottom"></div>
+    </div>
+    <div class="env-flap">
+      <div class="env-seal">🌹</div>
+    </div>
+    <div class="env-letter-peek"></div>
+  </div>
+
+  <button id="open-btn" onclick="openEnvelope()">✦ Open The Letter ✦</button>
+</div>
+
+<!-- ═══════════════════════════════════
+     STAGE 2: A4 LETTER
+════════════════════════════════════ -->
+<div id="letter-scene">
+  <div class="a4-paper">
+    <div class="burn-inner"></div>
+
+    <div class="paper-content">
+      <span class="nib-icon">🪶</span>
+      <h2>A Letter Written From My Heart</h2>
+
+      <div class="date-line" id="date-line"></div>
+
+      <div id="text"><span class="ink-cursor" id="cursor"></span></div>
+
+      <div class="divider">· · · ·</div>
+
+      <button id="btn" onclick="showImages()">✦ Open The Special Gift ✦</button>
+
+      <div class="images" id="imageBlock">
+        <!--
+          NOTE: Replace the src below with your own image URLs.
+          The Imgur links from the original may not load due to hotlink protection.
+          Recommended: Upload your images to GitHub itself (drag-drop into any repo issue box
+          to get a direct link), or use https://imgbb.com for free image hosting.
+        -->
+        <img
+          src="https://i.imgur.com/a5AAqEg.png"
+          onerror="this.onerror=null; this.src='https://placehold.co/600x400/f2dda4/3b1e08?text=Your+Photo+Here';"
+          alt="Special photo 1"
+        >
+        <img
+          src="https://i.imgur.com/PhAiaMQ.png"
+          onerror="this.onerror=null; this.src='https://placehold.co/600x400/f2dda4/3b1e08?text=Your+Photo+Here';"
+          alt="Special photo 2"
+        >
+
+        <p id="caption">
+Even the Earth itself
+found a way
+to write your name into nature…
+
+Just like nature created
+something so beautiful,
+it feels like it created you
+with the same perfection.
+
+And just like your name
+is written across the Earth…
+
+(Ganashree M)Your name
+is written forever
+inside my heart.
+        </p>
+      </div>
+    </div>
+
+    <!-- Wax seal on paper -->
+    <div class="wax-seal">🌹</div>
+  </div>
+</div>
+
+
+<script>
+
+/* ══════════════════════════════════════
+   STEP 1: OPEN ENVELOPE → SHOW LETTER
+══════════════════════════════════════ */
+function openEnvelope() {
+  var env    = document.getElementById('envelope');
+  var btn    = document.getElementById('open-btn');
+
+  // Disable button
+  btn.classList.add('hidden');
+
+  // Trigger open animation
+  env.classList.add('open');
+
+  // After envelope opens, transition to letter scene
+  setTimeout(function() {
+    // Fade out envelope scene
+    var envScene = document.getElementById('envelope-scene');
+    envScene.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    envScene.style.opacity    = '0';
+    envScene.style.transform  = 'translateY(-30px) scale(0.95)';
+
+    setTimeout(function() {
+      envScene.style.display = 'none';
+
+      // Show letter scene (triggers unfold animation via CSS)
+      var letterScene = document.getElementById('letter-scene');
+      letterScene.style.display = 'flex';
+
+      // Set today's date on the letter
+      setDate();
+
+      // Start typing after unfold animation (1.1s)
+      setTimeout(startTyping, 1300);
+    }, 600);
+  }, 1000);
+}
+
+/* ══════════════════════════════════════
+   DATE LINE
+══════════════════════════════════════ */
+function setDate() {
+  var months = ['January','February','March','April','May','June',
+                'July','August','September','October','November','December'];
+  var d = new Date();
+  document.getElementById('date-line').textContent =
+    months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+}
+
+/* ══════════════════════════════════════
+   STEP 2: TYPEWRITER
+══════════════════════════════════════ */
+var message = `There are some people
+who enter our lives quietly…
+
+But slowly,
+they become the most important
+part of our world.
+
+Chinnu…
+Bangaruu…
+Bangaraaa…
+Nanna…
+
+Every time I call you
+by these names,
+it feels special to me,
+because each name
+carries a piece of my love for you.
+
+From the moment
+you became part of my life,
+everything started changing.
+
+The way I smile…
+The way I think…
+The way I feel about life…
+
+Everything became brighter
+because you were there.
+
+You became my comfort
+on difficult days.
+
+You became my happiness
+on ordinary days.
+
+And you became the reason
+why even simple moments
+feel so special.
+
+Sometimes I sit quietly
+and think about us…
+
+About all the memories,
+all the laughs,
+all the small moments
+that made my life
+feel complete.
+
+And in those moments,
+I realize something very deeply…
+
+You are not just
+someone I care about.
+
+You are not just
+someone important to me.
+
+You are everything to me.
+
+Without you,
+my days feel incomplete.
+
+Without you,
+my world feels quieter,
+emptier,
+and less alive.
+
+Because your presence
+fills my life
+with meaning.
+
+Your smile
+has the power
+to change my entire day.
+
+Your voice
+brings peace
+to my restless thoughts.
+
+And your presence
+makes my world
+feel whole.
+
+Sometimes I wonder…
+
+How lucky I am
+to have someone like you
+in my life.
+
+Someone who understands me.
+
+Someone who supports me.
+
+Someone who makes life
+feel beautiful.
+
+And the truth is…
+
+Even a lifetime
+is not enough
+for me to show you
+how much I love you.
+
+Even if I spend
+every single day
+trying to express my love…
+
+It still would not be enough
+to measure
+how deeply
+I care about you.
+
+Because my love for you
+is not small.
+
+It is not temporary.
+
+It is something
+that grows stronger
+every single day.
+
+You are the reason
+my heart feels full.
+
+You are the reason
+my life feels meaningful.
+
+And honestly…
+
+Thinking about life
+without you
+feels empty.
+
+Because life without you
+would not feel like life at all.
+
+You are not just
+a part of my journey…
+
+You are the most beautiful
+part of it.
+
+And there is one more thing
+I wanted to tell you…
+
+Something that made me
+think about you
+in a very special way.
+
+You know how nature
+creates the most beautiful things
+without making any mistakes…
+
+The rivers,
+the mountains,
+the forests,
+the skies…
+
+Everything in nature
+is created with patience
+and perfection.
+
+And when I saw this,
+I thought about you.
+
+Because just like nature
+creates beauty everywhere…
+
+It feels like nature itself
+already knew
+how special you are.
+
+It feels like
+nature already wrote your name
+somewhere in this world,
+as if it was meant to exist,
+just like you were meant
+to be part of my life.
+
+Just like the Earth
+holds countless beautiful places…
+
+My heart holds
+a very special place
+only for you.
+
+And when I saw your name
+written through nature…
+
+It reminded me of something…
+
+That your beauty
+is not just something I see…
+
+It is something
+that feels natural,
+pure,
+and meant to exist.
+
+Just like the sky
+belongs to the stars…
+
+Just like the earth
+belongs to nature…
+
+My heart
+belongs to you.
+
+And now…
+
+There is something
+very special
+I want you to see.
+
+Something created
+from nature itself…
+
+Just for you.
+
+So take a deep breath…
+
+And open the special gift below…`;
+
+var charIndex = 0;
+var baseSpeed = 28;
+
+function startTyping() {
+  typeNextChar();
+}
+
+function typeNextChar() {
+  var cursor = document.getElementById('cursor');
+  var textEl = document.getElementById('text');
+
+  if (charIndex < message.length) {
+    var ch = message.charAt(charIndex);
+    var node = document.createTextNode(ch);
+    textEl.insertBefore(node, cursor);
+    charIndex++;
+
+    // Scroll with the writing
+    cursor.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // Human-like speed variation
+    var delay = baseSpeed;
+    if (ch === '\n')  delay = baseSpeed + 90;
+    else if (ch === '…') delay = baseSpeed + 130;
+    else if (ch === ',') delay = baseSpeed + 45;
+    else if (ch === '.') delay = baseSpeed + 55;
+    else if (Math.random() < 0.07) delay = baseSpeed + Math.random() * 70;
+
+    setTimeout(typeNextChar, delay);
+
+  } else {
+    // Done typing
+    cursor.style.display = 'none';
+    var btn = document.getElementById('btn');
+    btn.style.display = 'inline-block';
+    btn.style.animation = 'fadeInUp 0.7s ease both';
+    btn.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+/* ══════════════════════════════════════
+   STEP 3: SHOW IMAGES
+══════════════════════════════════════ */
+function showImages() {
+  var imgBlock = document.getElementById('imageBlock');
+  var caption  = document.getElementById('caption');
+
+  document.getElementById('btn').style.display = 'none';
+
+  imgBlock.classList.add('visible');
+  caption.classList.add('visible');
+
+  setTimeout(function() {
+    imgBlock.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 200);
+}
+
+</script>
+</body>
+</html>
